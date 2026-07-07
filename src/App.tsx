@@ -1,17 +1,24 @@
+import { useTasks } from './hooks/useTasks';
 import { Board } from './components/Board';
 import { AddTaskForm } from './components/AddTaskForm';
-import { seedTasks } from './api/fakeTasksApi';
 
 function App() {
-  const handleAdd = (title: string) => {
-    console.log('Add task:', title);
-  };
+  const { tasks, addTask, toggleDone, startEdit, saveTask, cancelEdit, deleteTask, moveTask } =
+    useTasks();
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <h1 className="text-2xl font-bold p-4">Task Board</h1>
-      <AddTaskForm onAdd={handleAdd} />
-      <Board tasks={seedTasks} />
+      <AddTaskForm onAdd={addTask} />
+      <Board
+        tasks={tasks}
+        onToggleDone={toggleDone}
+        onEdit={startEdit}
+        onSave={saveTask}
+        onCancelEdit={cancelEdit}
+        onDelete={deleteTask}
+        onMove={moveTask}
+      />
     </div>
   );
 }

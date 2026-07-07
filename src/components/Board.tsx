@@ -5,6 +5,8 @@ interface BoardProps {
   tasks: Task[];
   onToggleDone?: (taskId: string) => void;
   onEdit?: (taskId: string) => void;
+  onSave?: (taskId: string, title: string, description?: string) => void;
+  onCancelEdit?: (taskId: string) => void;
   onDelete?: (taskId: string) => void;
   onMove?: (taskId: string, newStatus: TaskStatus) => void;
 }
@@ -19,6 +21,8 @@ export function Board({
   tasks,
   onToggleDone,
   onEdit,
+  onSave,
+  onCancelEdit,
   onDelete,
   onMove,
 }: BoardProps) {
@@ -32,6 +36,8 @@ export function Board({
           tasks={tasks.filter((t) => t.status === col.status)}
           onToggleDone={onToggleDone}
           onEdit={onEdit}
+          onSave={onSave}
+          onCancelEdit={onCancelEdit}
           onDelete={onDelete}
           onMove={onMove}
         />

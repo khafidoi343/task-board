@@ -7,16 +7,19 @@ interface ColumnProps {
   tasks: Task[];
   onToggleDone?: (taskId: string) => void;
   onEdit?: (taskId: string) => void;
+  onSave?: (taskId: string, title: string, description?: string) => void;
+  onCancelEdit?: (taskId: string) => void;
   onDelete?: (taskId: string) => void;
   onMove?: (taskId: string, newStatus: TaskStatus) => void;
 }
 
 export function Column({
   title,
-  status,
   tasks,
   onToggleDone,
   onEdit,
+  onSave,
+  onCancelEdit,
   onDelete,
   onMove,
 }: ColumnProps) {
@@ -43,6 +46,14 @@ export function Column({
               task={task}
               onToggleDone={onToggleDone ? () => onToggleDone(task.id) : undefined}
               onEdit={onEdit ? () => onEdit(task.id) : undefined}
+              onSave={
+                onSave
+                  ? (title, description) => onSave(task.id, title, description)
+                  : undefined
+              }
+              onCancelEdit={
+                onCancelEdit ? () => onCancelEdit(task.id) : undefined
+              }
               onDelete={onDelete ? () => onDelete(task.id) : undefined}
               onMove={
                 onMove ? (newStatus) => onMove(task.id, newStatus) : undefined
