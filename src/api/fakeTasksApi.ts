@@ -1,6 +1,6 @@
 import type { Task } from '../types';
 
-const seedTasks: Task[] = [
+export const seedTasks: Task[] = [
   {
     id: '1',
     title: 'Set up project structure',
