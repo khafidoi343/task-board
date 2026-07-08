@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTasksContext } from '../context/TasksContext';
+import { useOutsideClick } from '../hooks/useOutsideClick';
 import type { Task, TaskStatus } from '../types';
 
 interface TaskCardProps {
@@ -17,6 +18,15 @@ function TaskEditForm({ task }: { task: Task }) {
   const [editTitle, setEditTitle] = useState(task.title);
   const [editDescription, setEditDescription] = useState(task.description || '');
 
+  const handleCancel = () => {
+    dispatch({
+      type: 'edited',
+      payload: { id: task.id, changes: { uiState: 'idle' } },
+    });
+  };
+
+  const editFormRef = useOutsideClick<HTMLDivElement>(handleCancel);
+
   const handleSave = () => {
     if (editTitle.trim()) {
       dispatch({
@@ -33,15 +43,8 @@ function TaskEditForm({ task }: { task: Task }) {
     }
   };
 
-  const handleCancel = () => {
-    dispatch({
-      type: 'edited',
-      payload: { id: task.id, changes: { uiState: 'idle' } },
-    });
-  };
-
   return (
-    <div className="rounded border p-3 bg-white shadow-sm ring-2 ring-blue-300">
+    <div ref={editFormRef} className="rounded border p-3 bg-white shadow-sm ring-2 ring-blue-300">
       <input
         type="text"
         value={editTitle}

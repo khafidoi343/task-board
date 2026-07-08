@@ -1,21 +1,26 @@
 import { useState } from 'react';
 import { useTasksContext } from '../context/TasksContext';
+import { useAutoFocus } from '../hooks/useAutoFocus';
 
 export function AddTaskForm() {
   const { dispatch } = useTasksContext();
   const [title, setTitle] = useState('');
+  const [focusTrigger, setFocusTrigger] = useState(0);
+  const inputRef = useAutoFocus<HTMLInputElement>(focusTrigger > 0);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (title.trim()) {
       dispatch({ type: 'added', payload: { title: title.trim() } });
       setTitle('');
+      setFocusTrigger((c) => c + 1);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="flex gap-2 p-4">
       <input
+        ref={inputRef}
         type="text"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
