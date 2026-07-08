@@ -1,16 +1,14 @@
 import { useState } from 'react';
+import { useTasksContext } from '../context/TasksContext';
 
-interface AddTaskFormProps {
-  onAdd: (title: string, description?: string) => void;
-}
-
-export function AddTaskForm({ onAdd }: AddTaskFormProps) {
+export function AddTaskForm() {
+  const { dispatch } = useTasksContext();
   const [title, setTitle] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (title.trim()) {
-      onAdd(title.trim());
+      dispatch({ type: 'added', payload: { title: title.trim() } });
       setTitle('');
     }
   };
