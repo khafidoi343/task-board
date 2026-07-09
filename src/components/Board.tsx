@@ -44,7 +44,7 @@ export function Board() {
         ))}
       </div>
 
-      <div className="flex gap-6 p-4 overflow-x-auto">
+      <div className="flex gap-6 p-4">
         {visibleColumns.map((col) => (
           <Column
             key={col.status}

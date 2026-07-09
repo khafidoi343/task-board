@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { useTasksContext } from '../context/TasksContext';
 import { useOutsideClick } from '../hooks/useOutsideClick';
 import type { Task, TaskStatus } from '../types';
@@ -82,6 +83,8 @@ export function TaskCard({ task }: TaskCardProps) {
   const { dispatch } = useTasksContext();
   const isDone = task.status === 'done';
   const isEditing = task.uiState === 'editing';
+  const [moveOpen, setMoveOpen] = useState(false);
+  const moveRef = useOutsideClick<HTMLDivElement>(() => setMoveOpen(false));
 
   if (isEditing) {
     return <TaskEditForm key={task.id} task={task} />;
@@ -113,7 +116,7 @@ export function TaskCard({ task }: TaskCardProps) {
           )}
         </div>
         <span
-          className={`text-xs px-1.5 py-0.5 rounded-full whitespace-nowrap ${
+          className={`text-xs px-2 py-0.5 rounded-full whitespace-nowrap ${
             task.status === 'todo'
               ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'
               : task.status === 'in-progress'
@@ -126,22 +129,6 @@ export function TaskCard({ task }: TaskCardProps) {
       </div>
 
       <div className="flex items-center gap-1 mt-3 border-t dark:border-gray-700 pt-2">
-        {/* <button
-          onClick={() =>
-            dispatch({
-              type: 'edited',
-              payload: {
-                id: task.id,
-                changes: {
-                  status: isDone ? ('todo' as const) : ('done' as const),
-                },
-              },
-            })
-          }
-          className="text-xs px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
-        >
-          {isDone ? 'Undo' : 'Done'}
-        </button> */}
         <button
           onClick={() =>
             dispatch({
@@ -149,9 +136,10 @@ export function TaskCard({ task }: TaskCardProps) {
               payload: { id: task.id, changes: { uiState: 'editing' as const } },
             })
           }
-          className="text-xs px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
+          className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
+          title="Edit"
         >
-          Edit
+          <Pencil size={16} />
         </button>
         <button
           onClick={() => {
@@ -165,21 +153,36 @@ export function TaskCard({ task }: TaskCardProps) {
             }, 2000);
             dispatch({ type: 'deleted', payload: { id: task.id } });
           }}
-          className="text-xs px-2 py-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400"
+          className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400"
+          title="Delete"
         >
-          Delete
+          <Trash2 size={16} />
         </button>
-        {nextStatuses.map((status) => (
+
+        <div ref={moveRef} className="relative ml-auto">
           <button
-            key={status}
-            onClick={() =>
-              dispatch({ type: 'moved', payload: { id: task.id, status } })
-            }
+            onClick={() => setMoveOpen((prev) => !prev)}
             className="text-xs px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400"
           >
-            Move to {STATUS_LABELS[status]}
+            Move ▾
           </button>
-        ))}
+          {moveOpen && (
+            <div className="absolute left-0 top-full mt-1 z-10 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded shadow-lg py-1 min-w-[120px]">
+              {nextStatuses.map((status) => (
+                <button
+                  key={status}
+                  onClick={() => {
+                    dispatch({ type: 'moved', payload: { id: task.id, status } });
+                    setMoveOpen(false);
+                  }}
+                  className="block w-full text-left text-xs px-3 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                >
+                  {STATUS_LABELS[status]}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
