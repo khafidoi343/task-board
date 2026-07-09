@@ -44,18 +44,18 @@ function TaskEditForm({ task }: { task: Task }) {
   };
 
   return (
-    <div ref={editFormRef} className="rounded border p-3 bg-white shadow-sm ring-2 ring-blue-300">
+    <div ref={editFormRef} className="rounded border dark:border-gray-600 p-3 bg-white dark:bg-gray-800 shadow-sm ring-2 ring-blue-300 dark:ring-blue-600">
       <input
         type="text"
         value={editTitle}
         onChange={(e) => setEditTitle(e.target.value)}
-        className="w-full text-sm font-medium rounded border border-gray-300 px-2 py-1 mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="w-full text-sm font-medium rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-2 py-1 mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         placeholder="Task title"
       />
       <textarea
         value={editDescription}
         onChange={(e) => setEditDescription(e.target.value)}
-        className="w-full text-xs rounded border border-gray-300 px-2 py-1 mb-3 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="w-full text-xs rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-2 py-1 mb-3 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         rows={2}
         placeholder="Description (optional)"
       />
@@ -63,13 +63,13 @@ function TaskEditForm({ task }: { task: Task }) {
         <button
           onClick={handleSave}
           disabled={!editTitle.trim()}
-          className="text-xs px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="text-xs px-2 py-1 rounded bg-blue-600 dark:bg-blue-500 text-white hover:bg-blue-700 dark:hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Save
         </button>
         <button
           onClick={handleCancel}
-          className="text-xs px-2 py-1 rounded hover:bg-gray-100 text-gray-600"
+          className="text-xs px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
         >
           Cancel
         </button>
@@ -93,7 +93,7 @@ export function TaskCard({ task }: TaskCardProps) {
 
   return (
     <div
-      className={`rounded border p-3 bg-white shadow-sm ${
+      className={`rounded border dark:border-gray-700 p-3 bg-white dark:bg-gray-800 shadow-sm ${
         isDone ? 'opacity-60' : ''
       }`}
     >
@@ -101,13 +101,13 @@ export function TaskCard({ task }: TaskCardProps) {
         <div className="flex-1 min-w-0">
           <h3
             className={`text-sm font-medium truncate ${
-              isDone ? 'line-through text-gray-400' : 'text-gray-900'
+              isDone ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-gray-100'
             }`}
           >
             {task.title}
           </h3>
           {task.description && (
-            <p className="text-xs text-gray-500 mt-1 line-clamp-2">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
               {task.description}
             </p>
           )}
@@ -115,18 +115,18 @@ export function TaskCard({ task }: TaskCardProps) {
         <span
           className={`text-xs px-1.5 py-0.5 rounded-full whitespace-nowrap ${
             task.status === 'todo'
-              ? 'bg-blue-100 text-blue-700'
+              ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'
               : task.status === 'in-progress'
-                ? 'bg-yellow-100 text-yellow-700'
-                : 'bg-green-100 text-green-700'
+                ? 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300'
+                : 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300'
           }`}
         >
           {STATUS_LABELS[task.status]}
         </span>
       </div>
 
-      <div className="flex items-center gap-1 mt-3 border-t pt-2">
-        <button
+      <div className="flex items-center gap-1 mt-3 border-t dark:border-gray-700 pt-2">
+        {/* <button
           onClick={() =>
             dispatch({
               type: 'edited',
@@ -138,10 +138,10 @@ export function TaskCard({ task }: TaskCardProps) {
               },
             })
           }
-          className="text-xs px-2 py-1 rounded hover:bg-gray-100 text-gray-600"
+          className="text-xs px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
         >
           {isDone ? 'Undo' : 'Done'}
-        </button>
+        </button> */}
         <button
           onClick={() =>
             dispatch({
@@ -149,7 +149,7 @@ export function TaskCard({ task }: TaskCardProps) {
               payload: { id: task.id, changes: { uiState: 'editing' as const } },
             })
           }
-          className="text-xs px-2 py-1 rounded hover:bg-gray-100 text-gray-600"
+          className="text-xs px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
         >
           Edit
         </button>
@@ -165,7 +165,7 @@ export function TaskCard({ task }: TaskCardProps) {
             }, 2000);
             dispatch({ type: 'deleted', payload: { id: task.id } });
           }}
-          className="text-xs px-2 py-1 rounded hover:bg-red-50 text-red-600"
+          className="text-xs px-2 py-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400"
         >
           Delete
         </button>
@@ -175,7 +175,7 @@ export function TaskCard({ task }: TaskCardProps) {
             onClick={() =>
               dispatch({ type: 'moved', payload: { id: task.id, status } })
             }
-            className="text-xs px-2 py-1 rounded hover:bg-gray-100 text-gray-500"
+            className="text-xs px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400"
           >
             Move to {STATUS_LABELS[status]}
           </button>
