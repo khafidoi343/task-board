@@ -2,7 +2,7 @@ import { createContext, useContext, useReducer } from 'react';
 import type { Task, TaskStatus } from '../types';
 
 export type TaskAction =
-  | { type: 'added'; payload: { title: string; description?: string } }
+  | { type: 'added'; payload: Task }
   | {
       type: 'edited';
       payload: {
@@ -23,16 +23,7 @@ const TasksContext = createContext<TasksContextValue | null>(null);
 function tasksReducer(tasks: Task[], action: TaskAction): Task[] {
   switch (action.type) {
     case 'added':
-      return [
-        ...tasks,
-        {
-          id: crypto.randomUUID(),
-          title: action.payload.title,
-          description: action.payload.description,
-          status: 'todo' as const,
-          uiState: 'idle' as const,
-        },
-      ];
+      return [...tasks, action.payload];
     case 'edited':
       return tasks.map((t) =>
         t.id === action.payload.id ? { ...t, ...action.payload.changes } : t,

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useTasksContext } from '../context/TasksContext';
 import { useOutsideClick } from '../hooks/useOutsideClick';
+import { useUpdateTask, useDeleteTask } from '../queries/useTaskMutations';
 import type { Task, TaskStatus } from '../types';
 
 interface TaskCardProps {
@@ -14,7 +15,13 @@ const STATUS_LABELS: Record<TaskStatus, string> = {
   done: 'Done',
 };
 
-function TaskEditForm({ task }: { task: Task }) {
+function TaskEditForm({
+  task,
+  onSave,
+}: {
+  task: Task;
+  onSave: (changes: { title: string; description?: string }) => void;
+}) {
   const { dispatch } = useTasksContext();
   const [editTitle, setEditTitle] = useState(task.title);
   const [editDescription, setEditDescription] = useState(task.description || '');
@@ -30,16 +37,9 @@ function TaskEditForm({ task }: { task: Task }) {
 
   const handleSave = () => {
     if (editTitle.trim()) {
-      dispatch({
-        type: 'edited',
-        payload: {
-          id: task.id,
-          changes: {
-            title: editTitle.trim(),
-            description: editDescription.trim() || undefined,
-            uiState: 'idle',
-          },
-        },
+      onSave({
+        title: editTitle.trim(),
+        description: editDescription.trim() || undefined,
       });
     }
   };
@@ -83,11 +83,21 @@ export function TaskCard({ task }: TaskCardProps) {
   const { dispatch } = useTasksContext();
   const isDone = task.status === 'done';
   const isEditing = task.uiState === 'editing';
+  const isSaving = task.uiState === 'saving';
   const [moveOpen, setMoveOpen] = useState(false);
   const moveRef = useOutsideClick<HTMLDivElement>(() => setMoveOpen(false));
 
+  const updateMutation = useUpdateTask();
+  const deleteMutation = useDeleteTask();
+
   if (isEditing) {
-    return <TaskEditForm key={task.id} task={task} />;
+    return (
+      <TaskEditForm
+        key={task.id}
+        task={task}
+        onSave={(changes) => updateMutation.mutate({ id: task.id, changes })}
+      />
+    );
   }
 
   const nextStatuses: TaskStatus[] = (
@@ -98,7 +108,7 @@ export function TaskCard({ task }: TaskCardProps) {
     <div
       className={`rounded border dark:border-gray-700 p-3 bg-white dark:bg-gray-800 shadow-sm ${
         isDone ? 'opacity-60' : ''
-      }`}
+      } ${isSaving ? 'animate-pulse' : ''}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
@@ -112,6 +122,19 @@ export function TaskCard({ task }: TaskCardProps) {
           {task.description && (
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
               {task.description}
+            </p>
+          )}
+          {isSaving && (
+            <p className="text-xs text-blue-500 dark:text-blue-400 mt-1">Saving...</p>
+          )}
+          {deleteMutation.isError && deleteMutation.variables === task.id && (
+            <p className="text-xs text-red-500 dark:text-red-400 mt-1">
+              Delete failed: {deleteMutation.error?.message ?? 'Unknown error'}
+            </p>
+          )}
+          {updateMutation.isError && updateMutation.variables?.id === task.id && (
+            <p className="text-xs text-red-500 dark:text-red-400 mt-1">
+              Update failed: {updateMutation.error?.message ?? 'Unknown error'}
             </p>
           )}
         </div>
@@ -136,7 +159,8 @@ export function TaskCard({ task }: TaskCardProps) {
               payload: { id: task.id, changes: { uiState: 'editing' as const } },
             })
           }
-          className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400"
+          disabled={isSaving}
+          className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
           title="Edit"
         >
           <Pencil size={16} />
@@ -146,14 +170,18 @@ export function TaskCard({ task }: TaskCardProps) {
             /* State-as-snapshot demo:
              * `task.title` is captured at the moment of click (the render snapshot).
              * Even if the task is removed from state immediately by the reducer,
-             * this closure still holds the title from this render cycle. */
+             * this closure still holds the title from this render cycle.
+             * Note: with TanStack Query, the delete now goes through the fake API.
+             * If the API fails (10% chance), the task won't actually be deleted
+             * but the alert will still fire — further demonstrating the snapshot concept. */
             const titleAtClick = task.title;
             setTimeout(() => {
               alert(`Deleted: "${titleAtClick}"`);
             }, 2000);
-            dispatch({ type: 'deleted', payload: { id: task.id } });
+            deleteMutation.mutate(task.id);
           }}
-          className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400"
+          disabled={isSaving}
+          className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 disabled:opacity-50 disabled:cursor-not-allowed"
           title="Delete"
         >
           <Trash2 size={16} />
@@ -162,7 +190,8 @@ export function TaskCard({ task }: TaskCardProps) {
         <div ref={moveRef} className="relative ml-auto">
           <button
             onClick={() => setMoveOpen((prev) => !prev)}
-            className="text-xs px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400"
+            disabled={isSaving}
+            className="text-xs px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Move ▾
           </button>
@@ -172,7 +201,7 @@ export function TaskCard({ task }: TaskCardProps) {
                 <button
                   key={status}
                   onClick={() => {
-                    dispatch({ type: 'moved', payload: { id: task.id, status } });
+                    updateMutation.mutate({ id: task.id, changes: { status } });
                     setMoveOpen(false);
                   }}
                   className="block w-full text-left text-xs px-3 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
