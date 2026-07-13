@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { X, Pencil, Trash2 } from 'lucide-react';
 import { useOutsideClick } from '../hooks/useOutsideClick';
 import { useUpdateTask, useDeleteTask } from '../queries/useTaskMutations';
@@ -75,7 +76,7 @@ export function TaskDetailModal({ task, onClose }: TaskDetailModalProps) {
     <div key={task.id} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div
         ref={contentRef}
-        className="w-full max-w-lg rounded-lg bg-white dark:bg-gray-800 shadow-xl"
+        className="w-full max-w-lg max-h-[calc(100vh-2rem)] overflow-y-auto rounded-lg bg-white dark:bg-gray-800 shadow-xl"
       >
         <div className="flex items-center justify-between border-b dark:border-gray-700 px-5 py-4">
           <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">
@@ -170,9 +171,9 @@ export function TaskDetailModal({ task, onClose }: TaskDetailModalProps) {
             </div>
 
             {task.description ? (
-              <p className="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-wrap">
-                {task.description}
-              </p>
+              <div className="prose prose-sm dark:prose-invert max-w-none">
+                <ReactMarkdown>{task.description}</ReactMarkdown>
+              </div>
             ) : (
               <p className="text-sm text-gray-400 dark:text-gray-500 italic">
                 No description

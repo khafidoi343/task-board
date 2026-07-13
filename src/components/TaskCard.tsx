@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useTasksContext } from '../context/tasksContextUtils';
 import { useOutsideClick } from '../hooks/useOutsideClick';
@@ -122,11 +123,11 @@ export function TaskCard({ task }: TaskCardProps) {
           >
             {task.title}
           </h3>
-          {task.description && (
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
-              {task.description}
-            </p>
-          )}
+          {/* {task.description && (
+            <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 prose prose-sm dark:prose-invert">
+              <ReactMarkdown>{task.description}</ReactMarkdown>
+            </div>
+          )} */}
           {isSaving && (
             <p className="text-xs text-blue-500 dark:text-blue-400 mt-1">Saving...</p>
           )}

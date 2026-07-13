@@ -4,14 +4,14 @@ export const seedTasks: Task[] = [
   {
     id: '1',
     title: 'Set up project structure',
-    description: 'Scaffold Vite + React + TypeScript + Tailwind',
+    description: 'Scaffold **Vite** + **React** + **TypeScript** with Tailwind CSS v4. Uses `useReducer` + `Context` for task state.',
     status: 'done',
     uiState: 'idle',
   },
   {
     id: '2',
     title: 'Build fake API layer',
-    description: 'In-memory CRUD with simulated latency and failures',
+    description: 'In-memory CRUD with:\n- Simulated latency via `setTimeout`\n- 10% random failure rate\n- Async API matching real patterns',
     status: 'in-progress',
     uiState: 'idle',
   },
