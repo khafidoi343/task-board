@@ -1,4 +1,4 @@
-import { useTasksContext } from '../context/TasksContext';
+import { useTasksContext } from '../context/tasksContextUtils';
 import { Column } from './Column';
 import { useUIStore, type FilterValue } from '../store/uiStore';
 import type { TaskStatus } from '../types';

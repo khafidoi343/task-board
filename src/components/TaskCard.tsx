@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
-import { useTasksContext } from '../context/TasksContext';
+import { useTasksContext } from '../context/tasksContextUtils';
 import { useOutsideClick } from '../hooks/useOutsideClick';
 import { useUpdateTask, useDeleteTask } from '../queries/useTaskMutations';
 import type { Task, TaskStatus } from '../types';
@@ -138,17 +138,37 @@ export function TaskCard({ task }: TaskCardProps) {
             </p>
           )}
         </div>
-        <span
-          className={`text-xs px-2 py-0.5 rounded-full whitespace-nowrap ${
+        <div ref={moveRef} className="relative ml-auto">
+          <button
+            onClick={() => setMoveOpen((prev) => !prev)}
+            disabled={isSaving}
+            className={`text-xs px-2 py-1 rounded ${
             task.status === 'todo'
-              ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'
+              ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-800'
               : task.status === 'in-progress'
-                ? 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300'
-                : 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300'
-          }`}
-        >
-          {STATUS_LABELS[task.status]}
-        </span>
+                ? 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 hover:bg-yellow-200 dark:hover:bg-yellow-800'
+                : 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-800'
+          } text-gray-500 dark:text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed`}
+          >
+            {STATUS_LABELS[task.status]} ▾
+          </button>
+          {moveOpen && (
+            <div className="absolute left-0 top-full mt-1 z-10 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded shadow-lg py-1 min-w-[120px]">
+              {nextStatuses.map((status) => (
+                <button
+                  key={status}
+                  onClick={() => {
+                    updateMutation.mutate({ id: task.id, changes: { status } });
+                    setMoveOpen(false);
+                  }}
+                  className="block w-full text-left text-xs px-3 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
+                >
+                  {STATUS_LABELS[status]}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="flex items-center gap-1 mt-3 border-t dark:border-gray-700 pt-2">
@@ -186,32 +206,6 @@ export function TaskCard({ task }: TaskCardProps) {
         >
           <Trash2 size={16} />
         </button>
-
-        <div ref={moveRef} className="relative ml-auto">
-          <button
-            onClick={() => setMoveOpen((prev) => !prev)}
-            disabled={isSaving}
-            className="text-xs px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Move ▾
-          </button>
-          {moveOpen && (
-            <div className="absolute left-0 top-full mt-1 z-10 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded shadow-lg py-1 min-w-[120px]">
-              {nextStatuses.map((status) => (
-                <button
-                  key={status}
-                  onClick={() => {
-                    updateMutation.mutate({ id: task.id, changes: { status } });
-                    setMoveOpen(false);
-                  }}
-                  className="block w-full text-left text-xs px-3 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"
-                >
-                  {STATUS_LABELS[status]}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );

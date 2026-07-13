@@ -1,41 +1,6 @@
-import { createContext, useContext, useReducer } from 'react';
-import type { Task, TaskStatus } from '../types';
-
-export type TaskAction =
-  | { type: 'added'; payload: Task }
-  | {
-      type: 'edited';
-      payload: {
-        id: string;
-        changes: Partial<Pick<Task, 'title' | 'description' | 'status' | 'uiState'>>;
-      };
-    }
-  | { type: 'moved'; payload: { id: string; status: TaskStatus } }
-  | { type: 'deleted'; payload: { id: string } };
-
-interface TasksContextValue {
-  tasks: Task[];
-  dispatch: React.Dispatch<TaskAction>;
-}
-
-const TasksContext = createContext<TasksContextValue | null>(null);
-
-function tasksReducer(tasks: Task[], action: TaskAction): Task[] {
-  switch (action.type) {
-    case 'added':
-      return [...tasks, action.payload];
-    case 'edited':
-      return tasks.map((t) =>
-        t.id === action.payload.id ? { ...t, ...action.payload.changes } : t,
-      );
-    case 'moved':
-      return tasks.map((t) =>
-        t.id === action.payload.id ? { ...t, status: action.payload.status } : t,
-      );
-    case 'deleted':
-      return tasks.filter((t) => t.id !== action.payload.id);
-  }
-}
+import { useReducer } from 'react';
+import type { Task } from '../types';
+import { TasksContext, tasksReducer } from './tasksContextUtils';
 
 /*
  * ─── MANUAL useEffect FETCH ("BEFORE" EXAMPLE) ───────────────────────────
@@ -105,12 +70,4 @@ export function TasksProvider({
       {children}
     </TasksContext.Provider>
   );
-}
-
-export function useTasksContext() {
-  const ctx = useContext(TasksContext);
-  if (!ctx) {
-    throw new Error('useTasksContext must be used within TasksProvider');
-  }
-  return ctx;
 }

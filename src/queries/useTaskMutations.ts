@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { createTask, updateTask, deleteTask } from '../api/fakeTasksApi';
-import { useTasksContext } from '../context/TasksContext';
+import { useTasksContext } from '../context/tasksContextUtils';
 import type { Task } from '../types';
 
 export function useCreateTask() {
