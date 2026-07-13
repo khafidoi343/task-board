@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import ReactMarkdown from 'react-markdown';
-import { Pencil, Trash2 } from 'lucide-react';
 import { useTasksContext } from '../context/tasksContextUtils';
 import { useOutsideClick } from '../hooks/useOutsideClick';
 import { useUIStore } from '../store/uiStore';
@@ -82,7 +80,6 @@ function TaskEditForm({
 }
 
 export function TaskCard({ task }: TaskCardProps) {
-  const { dispatch } = useTasksContext();
   const setOpenMenuId = useUIStore((s) => s.setOpenMenuId);
   const isDone = task.status === 'done';
   const isEditing = task.uiState === 'editing';
@@ -110,7 +107,7 @@ export function TaskCard({ task }: TaskCardProps) {
   return (
     <div
       onClick={() => setOpenMenuId(task.id)}
-      className={`rounded border dark:border-gray-700 p-3 bg-white dark:bg-gray-800 shadow-sm cursor-pointer hover:shadow-md transition-shadow ${
+      className={`rounded ring-1 ring-gray-200 dark:ring-gray-700 p-3 bg-white dark:bg-gray-800 shadow-sm cursor-pointer hover:shadow-md transition-shadow ${
         isDone ? 'opacity-60' : ''
       } ${isSaving ? 'animate-pulse' : ''}`}
     >
