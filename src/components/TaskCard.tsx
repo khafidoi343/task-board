@@ -116,13 +116,18 @@ export function TaskCard({ task }: TaskCardProps) {
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
-          <h3
-            className={`text-sm font-medium truncate ${
-              isDone ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-gray-100'
-            }`}
-          >
-            {task.title}
-          </h3>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-mono text-gray-400 dark:text-gray-500 shrink-0">
+              #{task.id}
+            </span>
+            <h3
+              className={`text-sm font-medium truncate ${
+                isDone ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-gray-100'
+              }`}
+            >
+              {task.title}
+            </h3>
+          </div>
           {/* {task.description && (
             <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 prose prose-sm dark:prose-invert">
               <ReactMarkdown>{task.description}</ReactMarkdown>

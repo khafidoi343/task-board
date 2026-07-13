@@ -37,6 +37,7 @@ export const seedTasks: Task[] = [
 ];
 
 let tasks: Task[] = [...seedTasks];
+let nextId = 6;
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -61,7 +62,7 @@ export async function createTask(input: {
   await delay(200 + Math.random() * 300);
   maybeFail();
   const task: Task = {
-    id: crypto.randomUUID(),
+    id: String(nextId++),
     title: input.title,
     description: input.description,
     status: 'todo',

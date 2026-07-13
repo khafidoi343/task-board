@@ -8,7 +8,7 @@ interface ColumnProps {
 
 export function Column({ title, tasks }: ColumnProps) {
   return (
-    <div className="flex flex-col min-w-[280px] max-w-[360px] flex-1">
+    <div className="flex flex-col min-w-[280px] max-w-[360px] flex-1 bg-gray-50 dark:bg-gray-900 rounded-lg shadow-sm ring-1 ring-gray-200 dark:ring-gray-700 p-4">
       <div className="flex items-center justify-between mb-3 px-1">
         <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide">
           {title}

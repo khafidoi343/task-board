@@ -137,8 +137,10 @@ export function TaskDetailModal({ task, onClose }: TaskDetailModalProps) {
           <div className="px-5 py-4 space-y-4">
             <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">
               {task.title}
+              <p className="text-xs font-mono text-gray-400 dark:text-gray-500">
+                #{task.id}
+              </p>
             </h3>
-
             <div className="flex items-center gap-2">
               <div className="relative">
                 <button
