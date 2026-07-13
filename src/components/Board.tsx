@@ -1,5 +1,6 @@
 import { useTasksContext } from '../context/tasksContextUtils';
 import { Column } from './Column';
+import { TaskDetailModal } from './TaskDetailModal';
 import { useUIStore, type FilterValue } from '../store/uiStore';
 import type { TaskStatus } from '../types';
 
@@ -20,15 +21,19 @@ export function Board() {
   const { tasks } = useTasksContext();
   const activeFilter = useUIStore((s) => s.activeFilter);
   const setActiveFilter = useUIStore((s) => s.setActiveFilter);
+  const openMenuId = useUIStore((s) => s.openMenuId);
+  const setOpenMenuId = useUIStore((s) => s.setOpenMenuId);
 
   const visibleColumns =
     activeFilter === 'all'
       ? COLUMNS
       : COLUMNS.filter((col) => col.status === activeFilter);
 
+  const selectedTask = openMenuId ? tasks.find((t) => t.id === openMenuId) : null;
+
   return (
     <div>
-      <div className="flex items-center gap-2 px-4 pb-2">
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-2">
         {FILTER_OPTIONS.map((opt) => (
           <button
             key={opt.value}
@@ -44,7 +49,7 @@ export function Board() {
         ))}
       </div>
 
-      <div className="flex gap-6 p-4">
+      <div className="flex flex-wrap gap-6 p-4">
         {visibleColumns.map((col) => (
           <Column
             key={col.status}
@@ -53,6 +58,13 @@ export function Board() {
           />
         ))}
       </div>
+
+      {selectedTask && (
+        <TaskDetailModal
+          task={selectedTask}
+          onClose={() => setOpenMenuId(null)}
+        />
+      )}
     </div>
   );
 }

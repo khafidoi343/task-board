@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useTasksContext } from '../context/tasksContextUtils';
 import { useOutsideClick } from '../hooks/useOutsideClick';
+import { useUIStore } from '../store/uiStore';
 import { useUpdateTask, useDeleteTask } from '../queries/useTaskMutations';
 import type { Task, TaskStatus } from '../types';
 
@@ -81,6 +82,7 @@ function TaskEditForm({
 
 export function TaskCard({ task }: TaskCardProps) {
   const { dispatch } = useTasksContext();
+  const setOpenMenuId = useUIStore((s) => s.setOpenMenuId);
   const isDone = task.status === 'done';
   const isEditing = task.uiState === 'editing';
   const isSaving = task.uiState === 'saving';
@@ -106,7 +108,8 @@ export function TaskCard({ task }: TaskCardProps) {
 
   return (
     <div
-      className={`rounded border dark:border-gray-700 p-3 bg-white dark:bg-gray-800 shadow-sm ${
+      onClick={() => setOpenMenuId(task.id)}
+      className={`rounded border dark:border-gray-700 p-3 bg-white dark:bg-gray-800 shadow-sm cursor-pointer hover:shadow-md transition-shadow ${
         isDone ? 'opacity-60' : ''
       } ${isSaving ? 'animate-pulse' : ''}`}
     >
@@ -140,7 +143,7 @@ export function TaskCard({ task }: TaskCardProps) {
         </div>
         <div ref={moveRef} className="relative ml-auto">
           <button
-            onClick={() => setMoveOpen((prev) => !prev)}
+            onClick={(e) => { e.stopPropagation(); setMoveOpen((prev) => !prev); }}
             disabled={isSaving}
             className={`text-xs px-2 py-1 rounded ${
             task.status === 'todo'
@@ -157,7 +160,8 @@ export function TaskCard({ task }: TaskCardProps) {
               {nextStatuses.map((status) => (
                 <button
                   key={status}
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     updateMutation.mutate({ id: task.id, changes: { status } });
                     setMoveOpen(false);
                   }}
@@ -169,43 +173,6 @@ export function TaskCard({ task }: TaskCardProps) {
             </div>
           )}
         </div>
-      </div>
-
-      <div className="flex items-center gap-1 mt-3 border-t dark:border-gray-700 pt-2">
-        <button
-          onClick={() =>
-            dispatch({
-              type: 'edited',
-              payload: { id: task.id, changes: { uiState: 'editing' as const } },
-            })
-          }
-          disabled={isSaving}
-          className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400 disabled:opacity-50 disabled:cursor-not-allowed"
-          title="Edit"
-        >
-          <Pencil size={16} />
-        </button>
-        <button
-          onClick={() => {
-            /* State-as-snapshot demo:
-             * `task.title` is captured at the moment of click (the render snapshot).
-             * Even if the task is removed from state immediately by the reducer,
-             * this closure still holds the title from this render cycle.
-             * Note: with TanStack Query, the delete now goes through the fake API.
-             * If the API fails (10% chance), the task won't actually be deleted
-             * but the alert will still fire — further demonstrating the snapshot concept. */
-            const titleAtClick = task.title;
-            setTimeout(() => {
-              alert(`Deleted: "${titleAtClick}"`);
-            }, 2000);
-            deleteMutation.mutate(task.id);
-          }}
-          disabled={isSaving}
-          className="p-1 rounded hover:bg-red-50 dark:hover:bg-red-900/30 text-red-600 dark:text-red-400 disabled:opacity-50 disabled:cursor-not-allowed"
-          title="Delete"
-        >
-          <Trash2 size={16} />
-        </button>
       </div>
     </div>
   );
